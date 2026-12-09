@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, Test, and Snakemake Pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12 virtual environment
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv --index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install --python .venv -e ".[dev]"
+
+      - name: Lint with Ruff
+        run: .venv/bin/ruff check src tests
+
+      - name: Run pytest suite
+        run: .venv/bin/pytest -v
+
+      - name: Dry-run Snakemake DAG
+        run: |
+          export PATH="$PWD/.venv/bin:$PATH"
+          snakemake --snakefile workflow/Snakefile --cores 1 --dry-run
+
+      - name: Execute Snakemake workflow end-to-end
+        run: |
+          export PATH="$PWD/.venv/bin:$PATH"
+          rm -rf results/artifacts results/verification_summary.json
+          snakemake --snakefile workflow/Snakefile --cores 1 --forceall
+
+      - name: Verify generated verification summary
+        run: |
+          .venv/bin/python -c "
+          import json
+          from pathlib import Path
+          summary = json.loads(Path('results/verification_summary.json').read_text(encoding='utf-8'))
+          assert summary['conformers']['num_molecules'] >= 60
+          assert summary['conformers']['sanitization_failures'] == 0
+          assert summary['conformers']['conformer_failures'] == 0
+          assert summary['egnn_symmetry']['egnn_energy_invariance_max_err'] < 1e-4
+          assert summary['egnn_symmetry']['egnn_dipole_equivariance_max_err'] < 1e-4
+          assert summary['egnn_rotation_benchmark']['egnn_rotated_energy_mae'] < summary['egnn_rotation_benchmark']['coord_gnn_rotated_energy_mae']
+          assert summary['egnn_rotation_benchmark']['egnn_rotated_dipole_l2'] < summary['egnn_rotation_benchmark']['coord_gnn_rotated_dipole_l2']
+          assert summary['singlecell_qc']['h5ad_roundtrip_bit_exact'] is True
+          assert summary['singlecell_qc']['outlier_recall'] == 1.0
+          print('CI verification passed:', json.dumps(summary, indent=2))
+          "

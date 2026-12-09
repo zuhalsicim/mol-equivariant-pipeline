@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      scientific-stack:
+        patterns:
+          - "numpy"
+          - "scipy"
+          - "pandas"
+          - "anndata"
+          - "rdkit"
+      pytorch-stack:
+        patterns:
+          - "torch"
+          - "torch-geometric"
+      workflow-and-dev:
+        patterns:
+          - "snakemake"
+          - "pytest"
+          - "ruff"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7

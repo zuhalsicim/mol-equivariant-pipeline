@@ -1,0 +1,72 @@
+import sys
+from pathlib import Path
+
+PYTHON = Path(sys.executable).as_posix()
+SEED = int(config.get("seed", 2026))
+EPOCHS = int(config.get("epochs", 120))
+
+
+rule all:
+    input:
+        "results/verification_summary.json",
+
+
+rule build_conformers:
+    output:
+        summary="results/artifacts/conformers_summary.json",
+        descriptors="results/artifacts/molecules_descriptors.csv",
+    params:
+        python=PYTHON,
+        seed=SEED,
+    shell:
+        '"{params.python}" -m mol_equivariant_pipeline.cli conformers '
+        "--summary-json {output.summary} "
+        "--descriptors-csv {output.descriptors} "
+        "--seed {params.seed}"
+
+
+rule audit_egnn:
+    input:
+        conformers="results/artifacts/conformers_summary.json",
+    output:
+        report="results/artifacts/egnn_audit.json",
+    params:
+        python=PYTHON,
+        seed=SEED,
+        epochs=EPOCHS,
+    shell:
+        '"{params.python}" -m mol_equivariant_pipeline.cli egnn-audit '
+        "--output-json {output.report} "
+        "--epochs {params.epochs} "
+        "--seed {params.seed}"
+
+
+rule run_singlecell_qc:
+    output:
+        h5ad="results/artifacts/singlecell_qc.h5ad",
+        summary="results/artifacts/singlecell_qc.json",
+    params:
+        python=PYTHON,
+        seed=SEED,
+    shell:
+        '"{params.python}" -m mol_equivariant_pipeline.cli singlecell-qc '
+        "--output-h5ad {output.h5ad} "
+        "--summary-json {output.summary} "
+        "--seed {params.seed}"
+
+
+rule summarize_verification:
+    input:
+        conformers="results/artifacts/conformers_summary.json",
+        egnn="results/artifacts/egnn_audit.json",
+        singlecell="results/artifacts/singlecell_qc.json",
+    output:
+        summary="results/verification_summary.json",
+    params:
+        python=PYTHON,
+    shell:
+        '"{params.python}" -m mol_equivariant_pipeline.cli summarize '
+        "--conformers-json {input.conformers} "
+        "--egnn-json {input.egnn} "
+        "--singlecell-json {input.singlecell} "
+        "--output-json {output.summary}"

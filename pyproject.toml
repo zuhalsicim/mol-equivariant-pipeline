@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mol-equivariant-pipeline"
+version = "0.1.0"
+description = "RDKit 3D conformers, E(3)-equivariant GNN invariance/equivariance tests, AnnData single-cell QC, and Snakemake workflow"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+authors = [
+    { name = "Zuhal Karadavut" },
+]
+dependencies = [
+    "anndata>=0.11.0",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "rdkit>=2024.9.0",
+    "scipy>=1.14.0",
+    "snakemake>=9.0.0",
+    "torch>=2.5.0",
+    "torch-geometric>=2.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[project.scripts]
+mol-equivariant-pipeline = "mol_equivariant_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore:`torch.jit.script` is deprecated:FutureWarning",
+]

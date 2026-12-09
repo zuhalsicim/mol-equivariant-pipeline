@@ -1,0 +1,82 @@
+{
+  "conformers": {
+    "conformer_failures": 0,
+    "energy_max": 1.5076,
+    "energy_min": -0.9285,
+    "families": [
+      "acyl_amine",
+      "alkane",
+      "amino_acid",
+      "aromatic",
+      "drug_like",
+      "heterocycle",
+      "oxygenated"
+    ],
+    "lipinski_compliant_count": 72,
+    "mean_dipole_debye": 1.266,
+    "mean_mol_logp": 0.967,
+    "mean_mol_wt": 103.083,
+    "mean_num_atoms": 15.681,
+    "mean_pairwise_tanimoto": 0.0928,
+    "mean_tpsa": 30.349,
+    "mmff_converged_count": 72,
+    "num_families": 7,
+    "num_molecules": 72,
+    "sanitization_failures": 0,
+    "unique_canonical_smiles": 72
+  },
+  "egnn_config": {
+    "coord_gnn_parameters": 91268,
+    "egnn_parameters": 103426,
+    "epochs": 120,
+    "hidden_dim": 64,
+    "num_layers": 3,
+    "num_test": 18,
+    "num_train": 54,
+    "seed": 2026
+  },
+  "egnn_rotation_benchmark": {
+    "coord_gnn_aligned_dipole_l2": 0.965076,
+    "coord_gnn_aligned_dipole_mae": 0.491151,
+    "coord_gnn_aligned_energy_mae": 0.177807,
+    "coord_gnn_dipole_l2_degradation_ratio": 4.562,
+    "coord_gnn_energy_degradation_ratio": 8.063,
+    "coord_gnn_rotated_dipole_l2": 4.402609,
+    "coord_gnn_rotated_dipole_mae": 2.182817,
+    "coord_gnn_rotated_energy_mae": 1.433572,
+    "egnn_aligned_dipole_l2": 0.718041,
+    "egnn_aligned_dipole_mae": 0.357098,
+    "egnn_aligned_energy_mae": 0.269628,
+    "egnn_rotated_dipole_l2": 0.718042,
+    "egnn_rotated_dipole_mae": 0.36108,
+    "egnn_rotated_energy_mae": 0.269628
+  },
+  "egnn_symmetry": {
+    "coord_gnn_dipole_equivariance_max_err": 8.287881851196289,
+    "coord_gnn_energy_invariance_max_err": 6.022175312042236,
+    "egnn_dipole_equivariance_max_err": 2.6226043701171875e-06,
+    "egnn_energy_invariance_max_err": 2.980232238769531e-07
+  },
+  "singlecell_qc": {
+    "batch_r2_pc1_after_centering": 0.0,
+    "batch_r2_pc1_before_centering": 0.9828,
+    "dead_gene_recall": 1.0,
+    "filtered_cells": 534,
+    "filtered_genes": 186,
+    "h5ad_roundtrip_bit_exact": true,
+    "h5ad_sha256_prefix": "3b36456d65c8bdee",
+    "input_cells": 600,
+    "input_genes": 200,
+    "max_library_norm_error": 3.637978807091713e-12,
+    "num_hvg": 50,
+    "outlier_precision": 1.0,
+    "outlier_recall": 1.0,
+    "pc1_variance_ratio": 0.440193,
+    "perturbation_markers_in_hvg": 15,
+    "removed_cells": 66,
+    "removed_genes": 14,
+    "target_library_sum": 10000.0,
+    "total_perturbation_markers": 15,
+    "treatment_r2_pc1_after_centering": 0.985572
+  }
+}
