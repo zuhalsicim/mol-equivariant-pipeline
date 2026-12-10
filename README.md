@@ -100,4 +100,4 @@ On Windows PowerShell, replace `.venv/bin/` with `.venv\Scripts\`.
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).
+Apache License 2.0. See [LICENSE](LICENSE).
